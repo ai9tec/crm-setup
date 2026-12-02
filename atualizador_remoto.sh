@@ -34,6 +34,20 @@ trata_erro() {
   exit 1
 }
 
+# O cron das 01:00 aponta para /home/deploy/reinicia_instancia.sh, gravado na
+# instalação. Cada deploy recoloca a cópia do repositório, senão a VPS fica
+# com o `pm2 restart all` que pode deixar o backend parado.
+publica_reinicia_instancia() {
+  local origem
+  origem="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/tools/reinicia_instancia.sh"
+  if [ ! -f "${origem}" ]; then
+    printf "${YELLOW} >> tools/reinicia_instancia.sh ausente; cron diário não foi atualizado.${WHITE}\n"
+    return 0
+  fi
+  install -o deploy -g deploy -m 755 "${origem}" /home/deploy/reinicia_instancia.sh
+  printf "${GREEN} >> Cron diário atualizado em /home/deploy/reinicia_instancia.sh${WHITE}\n"
+}
+
 # O unit do systemd só pode ser gravado como root. Na stable o SSH é ubuntu
 # (sudo) e o usuário deploy não tem sudo; nas demais o SSH já é root. Este
 # script exige root nos dois casos, então o startup fica fora de `su - deploy`.
@@ -524,6 +538,7 @@ done
 }
 
 # Execução automática do fluxo de atualização
+publica_reinicia_instancia
 verificar_e_instalar_nodejs
 backup_app_atualizar
 baixa_codigo_atualizar
