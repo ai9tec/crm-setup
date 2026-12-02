@@ -2531,20 +2531,8 @@ config_cron_base() {
     wget -O /home/deploy/atualiza_public.sh https://raw.githubusercontent.com/FilipeCamillo/busca_tamaho_pasta/main/busca_tamaho_pasta.sh >/dev/null 2>&1
     chmod +x /home/deploy/atualiza_public.sh >/dev/null 2>&1
     chown deploy:deploy /home/deploy/atualiza_public.sh >/dev/null 2>&1
-    echo '#!/bin/bash
-# Configura PATH para Node.js e PM2
-if [ -d /usr/local/n/versions/node/20.19.4/bin ]; then
-  export PATH=/usr/local/n/versions/node/20.19.4/bin:/usr/bin:/usr/local/bin:$PATH
-elif [ -f /usr/bin/node ]; then
-  export PATH=/usr/bin:/usr/local/bin:$PATH
-else
-  # Tenta encontrar node no sistema
-  NODE_DIR=$(find /usr -type d -name "node" -o -type f -name "node" 2>/dev/null | head -1 | xargs dirname 2>/dev/null)
-  if [ -n "$NODE_DIR" ]; then
-    export PATH=$NODE_DIR:/usr/bin:$PATH
-  fi
-fi
-pm2 restart all' >/home/deploy/reinicia_instancia.sh
+    setup_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    cp "${setup_dir}/tools/reinicia_instancia.sh" /home/deploy/reinicia_instancia.sh
     chmod +x /home/deploy/reinicia_instancia.sh
     chown deploy:deploy /home/deploy/reinicia_instancia.sh >/dev/null 2>&1
     sudo su - deploy <<'EOF'
